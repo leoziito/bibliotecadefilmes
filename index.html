@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Acervo de Filmes e Séries</title>
+
+    <!-- Fonte moderna: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        /* Sistema visual unificado: paleta escura cinematográfica com detalhes verde e laranja */
+        :root {
+            --bg-base: #0c1014;
+            --bg-surface: #141920;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --accent-green: #10b981;
+            --accent-orange: #f97316;
+            --text-primary: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Altura dinâmica da viewport com fallback para navegadores antigos */
+        .app-shell {
+            height: 100vh;
+            height: 100dvh;
+        }
+
+        /* Fundo limpo e uniforme com iluminação ambiente muito sutil */
+        .ambient-bg {
+            background:
+                radial-gradient(ellipse 80% 45% at 50% 0%, rgba(16, 185, 129, 0.05), transparent 70%),
+                radial-gradient(ellipse 75% 40% at 50% 100%, rgba(249, 115, 22, 0.05), transparent 70%),
+                var(--bg-base);
+        }
+
+        /* Área de rolagem individual de cada aba */
+        .tab-panel {
+            position: absolute;
+            inset: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.22s ease, visibility 0.22s ease;
+        }
+
+        .tab-panel.is-active-panel {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            z-index: 10;
+        }
+
+        /* Estilização discreta da barra de rolagem (WebKit) */
+        .tab-panel::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .tab-panel::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .tab-panel::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.45), rgba(249, 115, 22, 0.45));
+            border-radius: 9999px;
+        }
+
+        .tab-panel::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, var(--accent-green), var(--accent-orange));
+        }
+
+        /* Filete discreto em verde e laranja na base do cabeçalho */
+        .accent-hairline {
+            background: linear-gradient(
+                90deg,
+                transparent 0%,
+                rgba(16, 185, 129, 0.5) 35%,
+                rgba(249, 115, 22, 0.5) 65%,
+                transparent 100%
+            );
+        }
+
+        /* Botão de ação isolado no cabeçalho (sem conflito com o menu de abas) */
+        .icon-btn {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+            transition:
+                transform 0.18s ease,
+                color 0.2s ease,
+                background-color 0.2s ease,
+                border-color 0.2s ease;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.92);
+        }
+
+        /* Animação discreta de balanço do ícone personalizado de notificações */
+        .notif-icon {
+            transform-origin: 50% 4px;
+            will-change: transform;
+        }
+
+        @keyframes notif-swing {
+            0% { transform: rotate(0deg); }
+            18% { transform: rotate(12deg); }
+            38% { transform: rotate(-10deg); }
+            58% { transform: rotate(7deg); }
+            78% { transform: rotate(-4deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        .notif-btn:hover .notif-icon,
+        .notif-btn.is-ringing .notif-icon {
+            animation: notif-swing 0.65s ease-in-out;
+        }
+
+        /* Botões e animações padronizadas do menu inferior */
+        .nav-btn {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .nav-btn .nav-icon {
+            transition:
+                transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+                color 0.22s ease;
+            will-change: transform;
+        }
+
+        .nav-btn .nav-label {
+            transition:
+                opacity 0.22s ease,
+                color 0.22s ease;
+            opacity: 0.78;
+        }
+
+        .nav-btn.is-active .nav-icon {
+            transform: translateY(-1px) scale(1.06);
+        }
+
+        .nav-btn.is-active .nav-label {
+            opacity: 1;
+        }
+
+        .nav-btn:active .nav-icon {
+            transform: scale(0.9);
+        }
+
+        /* Pílula deslizante indicadora da aba ativa */
+        #nav-indicator {
+            transition:
+                transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                background-color 0.25s ease,
+                border-color 0.25s ease;
+            will-change: transform;
+        }
+
+        /* Micro-traço colorido na base da pílula ativa */
+        #nav-indicator .indicator-bar {
+            transition:
+                width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                background-color 0.25s ease;
+        }
+
+        #nav-indicator.is-moving .indicator-bar {
+            width: 1.75rem;
+        }
+
+        /* Respeita preferência de movimento reduzido do sistema */
+        @media (prefers-reduced-motion: reduce) {
+            .tab-panel,
+            .icon-btn,
+            .nav-btn .nav-icon,
+            .nav-btn .nav-label,
+            #nav-indicator,
+            #nav-indicator .indicator-bar {
+                transition: none !important;
+            }
+
+            .notif-btn:hover .notif-icon,
+            .notif-btn.is-ringing .notif-icon {
+                animation: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="ambient-bg selection:bg-emerald-500/30 selection:text-emerald-200">
+    <!-- Controle de versão do código: Versão 9 (atualizar a cada nova mudança) -->
+
+    <!-- Estrutura principal ocupando exatamente a altura visível da tela -->
+    <div class="app-shell flex flex-col w-full max-w-full overflow-hidden">
+
+        <!-- Cabeçalho compacto com a mesma cor de fundo do restante da tela -->
+        <header
+            class="relative shrink-0 w-full bg-transparent pt-[env(safe-area-inset-top)]"
+            aria-label="Cabeçalho"
+        >
+            <!-- Grade simétrica de 3 colunas mantendo a logo centralizada e o ícone à direita -->
+            <div class="h-[64px] sm:h-[68px] w-full max-w-screen-lg mx-auto px-4 sm:px-6 grid grid-cols-[44px_1fr_44px] items-center gap-2">
+                <!-- Espaçador simétrico para manter a logo exatamente no centro -->
+                <div aria-hidden="true"></div>
+
+                <!-- Logo clicável centralizada (retorna para a aba Início) -->
+                <button
+                    type="button"
+                    id="btn-logo-home"
+                    aria-label="Voltar para o início"
+                    title="Voltar para o início"
+                    class="icon-btn justify-self-center flex items-center justify-center w-full max-w-[280px] h-[58px] sm:h-[62px] rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
+                >
+                    <img
+                        src="https://i.ibb.co/Qv8fGRW6/IMG-9128.png"
+                        alt="Logo do acervo"
+                        class="h-full w-auto max-w-full object-contain object-center select-none pointer-events-none"
+                        loading="eager"
+                        decoding="async"
+                        onerror="this.onerror=null;this.src='https://placehold.co/220x58/0c1014/10b981?text=Logo';"
+                    >
+                </button>
+
+                <!-- Botão de notificações com ícone personalizado em verde e laranja (sem borda) -->
+                <button
+                    type="button"
+                    id="btn-notificacoes"
+                    aria-label="Notificações (em breve)"
+                    title="Notificações (em breve)"
+                    class="icon-btn notif-btn justify-self-end relative shrink-0 w-11 h-11 rounded-full flex items-center justify-center bg-transparent hover:bg-white/[0.05] focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400/60"
+                >
+                    <svg class="notif-icon w-6 h-6 sm:w-[26px] sm:h-[26px]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <defs>
+                            <!-- Gradiente principal verde esmeralda -> laranja -->
+                            <linearGradient id="notif-bell-stroke" x1="4" y1="4" x2="20" y2="19" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#34d399" />
+                                <stop offset="58%" stop-color="#10b981" />
+                                <stop offset="100%" stop-color="#fb923c" />
+                            </linearGradient>
+
+                            <!-- Preenchimento interno translúcido suave -->
+                            <linearGradient id="notif-bell-fill" x1="6" y1="4" x2="18" y2="18" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#10b981" stop-opacity="0.24" />
+                                <stop offset="100%" stop-color="#f97316" stop-opacity="0.14" />
+                            </linearGradient>
+
+                            <!-- Brilho quente laranja para o destaque em estrela -->
+                            <linearGradient id="notif-star-grad" x1="15.5" y1="2.8" x2="21.5" y2="8.8" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#fbbf24" />
+                                <stop offset="100%" stop-color="#f97316" />
+                            </linearGradient>
+
+                            <!-- Recorte transparente seguindo o contorno da estrela -->
+                            <mask id="notif-bell-mask">
+                                <rect width="24" height="24" fill="white" />
+                                <path
+                                    d="M18.5 2.75 Q19.12 5.18 21.55 5.8 Q19.12 6.42 18.5 8.85 Q17.88 6.42 15.45 5.8 Q17.88 5.18 18.5 2.75 Z"
+                                    fill="black"
+                                    stroke="black"
+                                    stroke-width="2"
+                                    stroke-linejoin="round"
+                                />
+                            </mask>
+                        </defs>
+
+                        <!-- Corpo do sino com recorte limpo atrás da estrela -->
+                        <g mask="url(#notif-bell-mask)">
+                            <!-- Topo arredondado do sino -->
+                            <circle cx="12" cy="3.5" r="1.15" fill="#34d399" />
+
+                            <!-- Silhueta principal com preenchimento translúcido e traço em gradiente -->
+                            <path
+                                d="M6.4 10.6C6.4 7.25 8.9 4.65 12 4.65C15.1 4.65 17.6 7.25 17.6 10.6V13.6C17.6 14.55 17.95 15.46 18.6 16.16L19.12 16.72C19.55 17.18 19.22 17.95 18.59 17.95H5.41C4.78 17.95 4.45 17.18 4.88 16.72L5.4 16.16C6.05 15.46 6.4 14.55 6.4 13.6V10.6Z"
+                                fill="url(#notif-bell-fill)"
+                                stroke="url(#notif-bell-stroke)"
+                                stroke-width="1.65"
+                                stroke-linejoin="round"
+                            />
+
+                            <!-- Reflexo interno delicado dando acabamento polido -->
+                            <path
+                                d="M8.8 10.3C9 8.5 10.1 7.25 11.6 6.95"
+                                stroke="#6ee7b7"
+                                stroke-opacity="0.55"
+                                stroke-width="1.2"
+                                stroke-linecap="round"
+                            />
+                        </g>
+
+                        <!-- Badalo inferior em laranja -->
+                        <path
+                            d="M9.75 18.9C10.1 20.15 10.97 21 12 21C13.03 21 13.9 20.15 14.25 18.9"
+                            stroke="#fb923c"
+                            stroke-width="1.75"
+                            stroke-linecap="round"
+                        />
+
+                        <!-- Estrela cinematográfica de 4 pontas no canto superior direito -->
+                        <path
+                            d="M18.5 2.75 Q19.12 5.18 21.55 5.8 Q19.12 6.42 18.5 8.85 Q17.88 6.42 15.45 5.8 Q17.88 5.18 18.5 2.75 Z"
+                            fill="url(#notif-star-grad)"
+                        />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Filete sutil em verde e laranja na base do cabeçalho -->
+            <div class="pointer-events-none absolute bottom-0 left-0 right-0 h-px accent-hairline"></div>
+        </header>
+
+        <!-- Área principal com 3 abas empilhadas, cada uma com rolagem independente -->
+        <main class="relative flex-1 w-full overflow-hidden">
+            <!-- Aba 1: Início (vazia por enquanto, pronta para rolagem independente) -->
+            <section
+                id="tab-inicio"
+                role="tabpanel"
+                aria-labelledby="btn-inicio"
+                aria-hidden="false"
+                data-tab-panel
+                class="tab-panel is-active-panel px-4 sm:px-6 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))]"
+            >
+                <!-- Conteúdo da aba Início será adicionado futuramente com sua permissão -->
+            </section>
+
+            <!-- Aba 2: Explorar (vazia por enquanto, pronta para rolagem independente) -->
+            <section
+                id="tab-explorar"
+                role="tabpanel"
+                aria-labelledby="btn-explorar"
+                aria-hidden="true"
+                data-tab-panel
+                class="tab-panel px-4 sm:px-6 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))]"
+            >
+                <!-- Conteúdo da aba Explorar será adicionado futuramente com sua permissão -->
+            </section>
+
+            <!-- Aba 3: Perfil (somente o indicador de versão ao final por enquanto) -->
+            <section
+                id="tab-perfil"
+                role="tabpanel"
+                aria-labelledby="btn-perfil"
+                aria-hidden="true"
+                data-tab-panel
+                class="tab-panel px-4 sm:px-6 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))]"
+            >
+                <!-- Wrapper flexível para manter a versão sempre ao final da aba -->
+                <div class="min-h-full w-full max-w-screen-lg mx-auto flex flex-col">
+                    <!-- Conteúdo futuro da aba Perfil será inserido acima do rodapé -->
+
+                    <!-- Rodapé exibindo a versão atual do código -->
+                    <footer class="mt-auto pt-8 pb-2 flex items-center justify-center" aria-label="Versão do site">
+                        <span
+                            id="app-version"
+                            class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#141920] border border-white/[0.08] text-[11px] font-medium tracking-wide text-[#94a3b8]"
+                        >
+                            <span
+                                class="w-1.5 h-1.5 rounded-full bg-gradient-to-r from-emerald-400 to-orange-400"
+                                aria-hidden="true"
+                            ></span>
+                            Versão 9
+                        </span>
+                    </footer>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Aviso discreto temporário posicionado exatamente 12px abaixo do cabeçalho -->
+    <div
+        id="status-toast"
+        role="status"
+        aria-live="polite"
+        aria-hidden="true"
+        class="pointer-events-none fixed top-[calc(env(safe-area-inset-top)+76px)] sm:top-[calc(env(safe-area-inset-top)+80px)] left-1/2 -translate-x-1/2 -translate-y-2 z-[60] opacity-0 transition-all duration-200 motion-reduce:transition-none"
+    >
+        <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#141920]/95 backdrop-blur-xl border border-white/[0.1] shadow-[0_12px_28px_rgba(0,0,0,0.55)] text-xs font-medium text-neutral-100 whitespace-nowrap">
+            <span class="w-1.5 h-1.5 rounded-full bg-gradient-to-r from-emerald-400 to-orange-400" aria-hidden="true"></span>
+            <span id="status-toast-text">Notificações em breve</span>
+        </div>
+    </div>
+
+    <!-- Menu inferior flutuante com a mesma altura visual (60px) e acabamento do cabeçalho -->
+    <nav
+        class="fixed bottom-0 left-0 right-0 z-50 px-4 pt-2 pb-[max(0.875rem,env(safe-area-inset-bottom))] pointer-events-none flex justify-center"
+        aria-label="Navegação principal"
+    >
+        <div
+            class="pointer-events-auto relative w-full max-w-[340px] sm:max-w-[360px] h-[60px] bg-[#141920]/90 backdrop-blur-xl border border-white/[0.08] rounded-full p-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.05)]"
+            role="tablist"
+            aria-label="Abas do acervo"
+        >
+            <!-- Reflexo fino discreto no topo da barra -->
+            <div class="pointer-events-none absolute top-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-emerald-400/35 to-transparent"></div>
+
+            <!-- Pílula deslizante de destaque da aba ativa -->
+            <div
+                id="nav-indicator"
+                class="pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 w-[calc((100%-0.75rem)/3)] rounded-full bg-emerald-500/[0.12] border border-emerald-400/25"
+                aria-hidden="true"
+            >
+                <!-- Micro-traço luminoso na base da pílula ativa -->
+                <span class="indicator-bar absolute bottom-1 left-1/2 -translate-x-1/2 w-4 h-[2px] rounded-full bg-emerald-400"></span>
+            </div>
+
+            <!-- Grade uniforme de 3 botões com mesma largura e altura -->
+            <div class="relative z-10 h-full grid grid-cols-3">
+                <!-- Botão 1: Início -->
+                <button
+                    type="button"
+                    role="tab"
+                    id="btn-inicio"
+                    aria-controls="tab-inicio"
+                    aria-selected="true"
+                    tabindex="0"
+                    data-tab-btn
+                    data-target="tab-inicio"
+                    data-index="0"
+                    data-accent="emerald"
+                    class="nav-btn is-active h-full flex flex-col items-center justify-center gap-0.5 rounded-full text-emerald-400 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
+                >
+                    <svg class="nav-icon w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z" />
+                    </svg>
+                    <span class="nav-label text-[11px] leading-none font-medium tracking-[0.01em]">Início</span>
+                </button>
+
+                <!-- Botão 2: Explorar -->
+                <button
+                    type="button"
+                    role="tab"
+                    id="btn-explorar"
+                    aria-controls="tab-explorar"
+                    aria-selected="false"
+                    tabindex="-1"
+                    data-tab-btn
+                    data-target="tab-explorar"
+                    data-index="1"
+                    data-accent="orange"
+                    class="nav-btn h-full flex flex-col items-center justify-center gap-0.5 rounded-full text-[#94a3b8] hover:text-neutral-200 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400/60"
+                >
+                    <svg class="nav-icon w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" />
+                    </svg>
+                    <span class="nav-label text-[11px] leading-none font-medium tracking-[0.01em]">Explorar</span>
+                </button>
+
+                <!-- Botão 3: Perfil -->
+                <button
+                    type="button"
+                    role="tab"
+                    id="btn-perfil"
+                    aria-controls="tab-perfil"
+                    aria-selected="false"
+                    tabindex="-1"
+                    data-tab-btn
+                    data-target="tab-perfil"
+                    data-index="2"
+                    data-accent="emerald"
+                    class="nav-btn h-full flex flex-col items-center justify-center gap-0.5 rounded-full text-[#94a3b8] hover:text-neutral-200 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
+                >
+                    <svg class="nav-icon w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 12a4 4 0 100-8 4 4 0 000 8zm-7 9a7 7 0 0114 0" />
+                    </svg>
+                    <span class="nav-label text-[11px] leading-none font-medium tracking-[0.01em]">Perfil</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <script>
+        /**
+         * Controlador das 3 abas principais (Início, Explorar e Perfil).
+         * Preserva integralmente a posição de rolagem individual de cada aba
+         * e sincroniza as animações da pílula deslizante e acessibilidade.
+         */
+        (function () {
+            // Seleciona apenas os botões das abas (evita conflito com ícones do cabeçalho)
+            const navButtons = Array.from(document.querySelectorAll('[data-tab-btn]'));
+            const tabPanels = Array.from(document.querySelectorAll('[data-tab-panel]'));
+            const navIndicator = document.getElementById('nav-indicator');
+            const indicatorBar = navIndicator ? navIndicator.querySelector('.indicator-bar') : null;
+
+            // Guarda a posição de rolagem independente de cada aba
+            const scrollPositions = {
+                'tab-inicio': 0,
+                'tab-explorar': 0,
+                'tab-perfil': 0
+            };
+
+            let currentTabId = 'tab-inicio';
+            let moveTimer = null;
+
+            /**
+             * Alterna a aba ativa sem resetar o scroll das demais.
+             * @param {string} targetId - ID do painel da aba de destino.
+             * @param {boolean} [focusButton=false] - Se true, move o foco de teclado para o botão.
+             */
+            function activateTab(targetId, focusButton = false) {
+                try {
+                    const targetPanel = tabPanels.find((panel) => panel.id === targetId);
+                    if (!targetPanel) return;
+
+                    // Salva a rolagem atual antes de trocar de aba
+                    const previousPanel = tabPanels.find((panel) => panel.id === currentTabId);
+                    if (previousPanel) {
+                        scrollPositions[currentTabId] = previousPanel.scrollTop;
+                    }
+
+                    const isChangingTab = targetId !== currentTabId;
+                    currentTabId = targetId;
+
+                    // Atualiza visibilidade e acessibilidade de todos os painéis
+                    tabPanels.forEach((panel) => {
+                        const isActivePanel = panel.id === targetId;
+                        panel.classList.toggle('is-active-panel', isActivePanel);
+                        panel.setAttribute('aria-hidden', String(!isActivePanel));
+                    });
+
+                    // Restaura a posição de rolagem exclusiva da aba selecionada
+                    if (Object.prototype.hasOwnProperty.call(scrollPositions, targetId)) {
+                        targetPanel.scrollTop = scrollPositions[targetId];
+                    }
+
+                    // Atualiza estado visual dos botões e move o indicador deslizante
+                    navButtons.forEach((btn) => {
+                        const isActive = btn.dataset.target === targetId;
+                        const accent = btn.dataset.accent;
+
+                        btn.classList.toggle('is-active', isActive);
+                        btn.setAttribute('aria-selected', String(isActive));
+                        btn.setAttribute('tabindex', isActive ? '0' : '-1');
+
+                        btn.classList.remove(
+                            'text-emerald-400',
+                            'text-orange-400',
+                            'text-[#94a3b8]',
+                            'hover:text-neutral-200'
+                        );
+
+                        if (isActive) {
+                            btn.classList.add(accent === 'orange' ? 'text-orange-400' : 'text-emerald-400');
+
+                            if (focusButton) {
+                                btn.focus();
+                            }
+
+                            if (navIndicator) {
+                                const index = Number(btn.dataset.index) || 0;
+                                navIndicator.style.transform = `translate3d(${index * 100}%, 0, 0)`;
+
+                                // Efeito sutil de estiramento do micro-traço apenas ao trocar de aba
+                                if (isChangingTab) {
+                                    navIndicator.classList.add('is-moving');
+                                    clearTimeout(moveTimer);
+                                    moveTimer = setTimeout(() => {
+                                        navIndicator.classList.remove('is-moving');
+                                    }, 260);
+                                }
+
+                                // Alterna de forma limpa a cor de destaque entre verde e laranja
+                                if (accent === 'orange') {
+                                    navIndicator.classList.remove('bg-emerald-500/[0.12]', 'border-emerald-400/25');
+                                    navIndicator.classList.add('bg-orange-500/[0.12]', 'border-orange-400/25');
+                                    if (indicatorBar) {
+                                        indicatorBar.classList.remove('bg-emerald-400');
+                                        indicatorBar.classList.add('bg-orange-400');
+                                    }
+                                } else {
+                                    navIndicator.classList.remove('bg-orange-500/[0.12]', 'border-orange-400/25');
+                                    navIndicator.classList.add('bg-emerald-500/[0.12]', 'border-emerald-400/25');
+                                    if (indicatorBar) {
+                                        indicatorBar.classList.remove('bg-orange-400');
+                                        indicatorBar.classList.add('bg-emerald-400');
+                                    }
+                                }
+                            }
+                        } else {
+                            btn.classList.add('text-[#94a3b8]', 'hover:text-neutral-200');
+                        }
+                    });
+                } catch (error) {
+                    console.error('Erro ao alternar aba:', error);
+                }
+            }
+
+            // Registra eventos de clique e navegação por teclado (Setas, Home e End)
+            navButtons.forEach((btn, idx) => {
+                btn.addEventListener('click', () => {
+                    activateTab(btn.dataset.target);
+                });
+
+                btn.addEventListener('keydown', (event) => {
+                    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+                        event.preventDefault();
+                        const direction = event.key === 'ArrowRight' ? 1 : -1;
+                        const nextIdx = (idx + direction + navButtons.length) % navButtons.length;
+                        activateTab(navButtons[nextIdx].dataset.target, true);
+                    } else if (event.key === 'Home') {
+                        event.preventDefault();
+                        activateTab(navButtons[0].dataset.target, true);
+                    } else if (event.key === 'End') {
+                        event.preventDefault();
+                        activateTab(navButtons[navButtons.length - 1].dataset.target, true);
+                    }
+                });
+            });
+
+            // Atualiza continuamente a posição salva de rolagem ao rolar cada painel
+            tabPanels.forEach((panel) => {
+                panel.addEventListener(
+                    'scroll',
+                    () => {
+                        scrollPositions[panel.id] = panel.scrollTop;
+                    },
+                    { passive: true }
+                );
+            });
+
+            // Aviso discreto para o botão de notificações (funcionalidade em breve)
+            const notifButton = document.getElementById('btn-notificacoes');
+            const statusToast = document.getElementById('status-toast');
+            const statusToastText = document.getElementById('status-toast-text');
+            let toastTimer = null;
+
+            /**
+             * Exibe um aviso rápido e não intrusivo para recursos ainda em desenvolvimento.
+             * @param {string} message - Texto exibido no aviso temporário.
+             */
+            function showToast(message) {
+                try {
+                    if (!statusToast) return;
+                    if (statusToastText) {
+                        statusToastText.textContent = message;
+                    }
+                    statusToast.setAttribute('aria-hidden', 'false');
+                    statusToast.classList.remove('opacity-0', '-translate-y-2');
+                    statusToast.classList.add('opacity-100', 'translate-y-0');
+
+                    clearTimeout(toastTimer);
+                    toastTimer = setTimeout(() => {
+                        statusToast.classList.remove('opacity-100', 'translate-y-0');
+                        statusToast.classList.add('opacity-0', '-translate-y-2');
+                        statusToast.setAttribute('aria-hidden', 'true');
+                    }, 2200);
+                } catch (error) {
+                    console.error('Erro ao exibir aviso temporário:', error);
+                }
+            }
+
+            if (notifButton) {
+                let ringTimer = null;
+
+                notifButton.addEventListener('click', () => {
+                    // Reinicia a animação sutil de balanço a cada toque
+                    notifButton.classList.remove('is-ringing');
+                    void notifButton.offsetWidth;
+                    notifButton.classList.add('is-ringing');
+                    clearTimeout(ringTimer);
+                    ringTimer = setTimeout(() => {
+                        notifButton.classList.remove('is-ringing');
+                    }, 700);
+
+                    showToast('Notificações em breve');
+                });
+            }
+
+            // Ao clicar na logo, retorna para a aba Início (e rola ao topo se já estiver nela)
+            const logoHomeButton = document.getElementById('btn-logo-home');
+            if (logoHomeButton) {
+                logoHomeButton.addEventListener('click', () => {
+                    const wasOnInicio = currentTabId === 'tab-inicio';
+                    activateTab('tab-inicio');
+
+                    if (wasOnInicio) {
+                        const inicioPanel = document.getElementById('tab-inicio');
+                        if (inicioPanel && inicioPanel.scrollTop > 0) {
+                            const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                            inicioPanel.scrollTo({
+                                top: 0,
+                                behavior: prefersReduced ? 'auto' : 'smooth'
+                            });
+                        }
+                    }
+                });
+            }
+
+            // Sincroniza o estado inicial na aba Início
+            activateTab('tab-inicio');
+        })();
+    </script>
+</body>
+</html>
