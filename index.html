@@ -2,465 +2,632 @@
 <html lang="pt-BR" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Biblioteca De Filmes — Pausa Rápida 🍿</title>
-    
-    <!-- Tailwind CSS -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Verificação de Segurança</title>
+
+    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Google Fonts: Inter -->
+
+    <!-- Fonte Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <!-- Tailwind Config for Custom Fonts and Animations -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Configuração da fonte e paleta neutra escura -->
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
                     },
-                    animation: {
-                        'pulse-slow': 'pulse 5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-                        'float': 'float 4.5s ease-in-out infinite',
-                        'float-slow': 'floatSlow 9s ease-in-out infinite',
-                        'spotlight': 'spotlight 8s ease-in-out infinite',
-                    },
-                    keyframes: {
-                        float: {
-                            '0%, 100%': { transform: 'translateY(0) rotate(-2deg)' },
-                            '50%': { transform: 'translateY(-8px) rotate(2deg)' },
-                        },
-                        floatSlow: {
-                            '0%, 100%': { transform: 'translate(0, 0) rotate(0deg)' },
-                            '50%': { transform: 'translate(8px, -16px) rotate(8deg)' },
-                        },
-                        spotlight: {
-                            '0%, 100%': { transform: 'translateX(-50%) rotate(-4deg)', opacity: '0.6' },
-                            '50%': { transform: 'translateX(-50%) rotate(4deg)', opacity: '0.9' },
-                        }
-                    }
-                }
-            }
-        }
+                },
+            },
+        };
     </script>
 
-    <!-- Custom Animations & Cinema Aesthetics -->
-    <style>
-        /* Safe base theme colors before Tailwind CDN finishes compiling */
-        html, body {
-            background-color: #09090d;
-            color: #f4f4f5;
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            margin: 0;
+    <style id="gate-styles">
+        /* Fundo escuro monocromático com grade sutil */
+        .bg-security-grid {
+            background-color: #050505;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.045), transparent 55%),
+                linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
         }
 
-        /* Always visible by default so content never gets stuck invisible */
-        .reveal {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        /* Explicit fallback surface for the main card */
-        .card-inner {
-            background-color: rgba(12, 12, 18, 0.92);
-            -webkit-backdrop-filter: blur(24px);
-            backdrop-filter: blur(24px);
-        }
-
-        /* Subtle scrolling cinema film-strip perforations */
-        @keyframes filmScroll {
-            from { background-position: 0 0; }
-            to { background-position: 28px 0; }
-        }
-
-        .film-strip {
-            background-image: repeating-linear-gradient(
-                to right,
-                rgba(255, 255, 255, 0.22) 0px,
-                rgba(255, 255, 255, 0.22) 14px,
-                transparent 14px,
-                transparent 28px
-            );
-            animation: filmScroll 2.2s linear infinite;
-        }
-
-        /* Animated shine sweep on the WhatsApp button */
-        @keyframes shimmer {
-            0% { transform: translateX(-120%) skewX(-18deg); }
-            35%, 100% { transform: translateX(220%) skewX(-18deg); }
-        }
-
-        .btn-shimmer {
-            position: relative;
-            overflow: hidden;
-        }
-
-        .btn-shimmer::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            width: 45%;
-            background: linear-gradient(
-                90deg,
-                transparent,
-                rgba(255, 255, 255, 0.35),
-                transparent
-            );
-            animation: shimmer 3.6s ease-in-out infinite;
-            pointer-events: none;
-        }
-
-        /* Subtle animated gradient border around the main card */
-        @keyframes borderGlow {
-            0%, 100% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-        }
-
-        .card-border {
-            background: linear-gradient(
-                135deg,
-                rgba(52, 211, 153, 0.5),
-                rgba(39, 39, 42, 0.45),
-                rgba(251, 191, 36, 0.4),
-                rgba(39, 39, 42, 0.45),
-                rgba(52, 211, 153, 0.5)
-            );
-            background-size: 300% 300%;
-            animation: borderGlow 9s ease infinite;
-        }
-
-        /* Sparkle burst particles when copying the link */
-        @keyframes popOut {
-            0% {
-                opacity: 1;
-                transform: translate(-50%, -50%) scale(0.5);
-            }
-            100% {
+        /* Animação suave de entrada entre etapas */
+        @keyframes fadeIn {
+            from {
                 opacity: 0;
-                transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.1);
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
             }
         }
 
-        .sparkle {
-            position: fixed;
-            pointer-events: none;
-            z-index: 60;
-            font-size: 14px;
-            animation: popOut 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        .animate-fade-in {
+            animation: fadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
-        /* Respect reduced motion preferences */
-        @media (prefers-reduced-motion: reduce) {
-            .film-strip, .btn-shimmer::after, .card-border, .animate-float, .animate-float-slow, .animate-spotlight {
-                animation: none !important;
-            }
+        /* Transição do ícone de marcação no checkbox */
+        #check-icon {
+            transition: transform 0.18s ease, opacity 0.18s ease;
+        }
+
+        /* Evita rolagem horizontal na tela de verificação */
+        body.gate-active {
+            overflow-x: hidden;
         }
     </style>
 </head>
-<body class="bg-[#09090d] text-zinc-100 min-h-screen flex items-center justify-center p-4 sm:p-6 md:p-8 relative overflow-x-hidden selection:bg-emerald-500/30 selection:text-emerald-200">
+<body class="gate-active bg-security-grid text-zinc-100 min-h-screen flex items-center justify-center p-4 sm:p-6 relative">
 
-    <!-- Ambient Cinema Backdrop -->
-    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        <!-- Projector Spotlight Beam -->
-        <div class="absolute -top-28 left-1/2 w-[360px] h-[360px] sm:w-[680px] sm:h-[520px] bg-gradient-to-b from-emerald-400/15 via-amber-200/5 to-transparent rounded-full blur-3xl origin-top animate-spotlight pointer-events-none"></div>
-        <!-- Soft Glowing Orbs -->
-        <div class="absolute -top-32 -left-32 w-80 h-80 sm:w-96 sm:h-96 bg-emerald-500/20 rounded-full blur-[120px] animate-pulse-slow"></div>
-        <div class="absolute -bottom-32 -right-32 w-80 h-80 sm:w-96 sm:h-96 bg-amber-500/15 rounded-full blur-[120px] animate-pulse-slow" style="animation-delay: 2.5s;"></div>
+    <!-- Container Principal Centralizado (inicia oculto até checar se já está desbloqueado neste navegador) -->
+    <main id="main-container" class="hidden w-full max-w-md sm:max-w-lg animate-fade-in">
+        <div class="rounded-2xl border border-zinc-800/90 bg-zinc-950/90 backdrop-blur-xl shadow-2xl shadow-black/80 overflow-hidden">
 
-        <!-- Subtle Floating Cinema Elements (Inline SVG & Emoji) -->
-        <span class="hidden sm:block absolute top-[14%] left-[12%] text-2xl opacity-25 animate-float-slow">🍿</span>
-        <span class="hidden sm:block absolute bottom-[18%] right-[11%] text-2xl opacity-25 animate-float-slow" style="animation-delay: 2s;">🎟️</span>
-        <svg class="absolute top-[22%] right-[14%] w-6 h-6 text-amber-300/20 animate-float-slow" style="animation-delay: 1s;" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/>
-        </svg>
-        <svg class="absolute bottom-[20%] left-[14%] w-5 h-5 text-emerald-300/20 animate-float-slow" style="animation-delay: 3.5s;" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/>
-        </svg>
-    </div>
+            <!-- Cabeçalho Minimalista -->
+            <header class="border-b border-zinc-800/80 bg-black/40 px-6 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="h-1.5 w-1.5 rounded-full bg-zinc-300"></span>
+                    <span class="text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-400">Acesso Restrito</span>
+                </div>
+                <span id="step-indicator" class="text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-500">Etapa 1 / 2</span>
+            </header>
 
-    <!-- Animated Gradient Border Wrapper -->
-    <div class="relative z-10 w-full max-w-xl p-[2px] rounded-[32px] card-border shadow-2xl shadow-black/70 reveal">
-        <!-- Main Card -->
-        <main class="relative card-inner bg-zinc-950/90 backdrop-blur-2xl rounded-[30px] overflow-hidden">
-            <!-- Cute Scrolling Film-Strip Top Accent -->
-            <div class="h-2.5 w-full bg-zinc-900/90 border-b border-zinc-800/70 flex items-center px-1">
-                <div class="h-1 w-full film-strip rounded-full"></div>
-            </div>
+            <!-- Conteúdo Principal -->
+            <div class="p-6 sm:p-8 space-y-6">
 
-            <div class="p-6 sm:p-9">
+                <!-- Logo Oficial sem borda e em tamanho destacado -->
+                <div class="flex items-center justify-center py-1">
+                    <img
+                        id="brand-logo"
+                        src="https://i.ibb.co/8LYymW1V/IMG-9294.png"
+                        alt="Logo Oficial"
+                        class="h-36 sm:h-44 w-auto max-w-full object-contain"
+                        onerror="this.classList.add('hidden'); document.getElementById('logo-fallback').classList.remove('hidden');"
+                    >
+                    <div id="logo-fallback" class="hidden flex flex-col items-center justify-center gap-2 py-4 text-zinc-400">
+                        <svg class="w-12 h-12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+                        </svg>
+                        <span class="text-xs font-medium uppercase tracking-[0.14em]">Acesso Protegido</span>
+                    </div>
+                </div>
 
-                <!-- Top Live Status Badge -->
-                <div class="flex justify-center mb-5 reveal" style="--delay: 0.08s;">
-                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-900/90 border border-zinc-800 text-xs font-medium text-amber-300 shadow-inner">
-                        <span class="relative flex h-2 w-2">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-400"></span>
+                <!-- ETAPA 1: Aviso de Segurança + Confirmação -->
+                <div id="step-warning" class="space-y-5 animate-fade-in">
+                    <!-- Bloco de Aviso Importante -->
+                    <div class="rounded-xl border border-zinc-800 border-l-2 border-l-red-500/80 bg-zinc-900/50 p-5 space-y-2">
+                        <h1 class="text-sm sm:text-base font-bold uppercase tracking-[0.14em] text-red-500">
+                            Atenção
+                        </h1>
+                        <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                            Não compartilhe este link publicamente. Envie apenas por DMs ou mensagens privadas para evitar que o site caia e que aconteça algo pior.
+                        </p>
+                    </div>
+
+                    <!-- Caixa de Confirmação "Entendi" -->
+                    <label for="ack-checkbox" class="flex items-start gap-3.5 rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 cursor-pointer transition-colors hover:border-zinc-700 hover:bg-zinc-900/70">
+                        <input id="ack-checkbox" type="checkbox" class="sr-only">
+                        <span id="ack-box" class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-zinc-600 bg-black transition-colors">
+                            <svg id="check-icon" class="h-3.5 w-3.5 text-black opacity-0 scale-75" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>
+                            </svg>
                         </span>
-                        Aviso rápido
-                    </div>
-                </div>
+                        <span class="text-xs sm:text-sm text-zinc-200 leading-snug">
+                            <strong class="font-semibold text-white">Eu entendi</strong> e concordo em não divulgar este link publicamente, compartilhando apenas em mensagens privadas (DMs).
+                        </span>
+                    </label>
 
-                <!-- Header Icon & Short Title -->
-                <div class="text-center mb-6 reveal" style="--delay: 0.16s;">
-                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500/20 via-zinc-900 to-amber-500/20 border border-white/10 shadow-lg shadow-black/40 mb-4 animate-float">
-                        <span class="text-3xl select-none" role="img" aria-label="Balde de pipoca e cinema">🎬</span>
-                    </div>
-                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400 mb-1.5">
-                        Biblioteca De Filmes
-                    </p>
-                    <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight mb-2.5">
-                        Pausa rápida por aqui!
-                    </h1>
-                    <p class="text-zinc-400 text-sm sm:text-base max-w-md mx-auto leading-relaxed">
-                        Viralizamos demais no <span class="text-zinc-200 font-medium">Twitter/X</span>! Por segurança, vamos ficar só no WhatsApp por enquanto.
-                    </p>
-                </div>
-
-                <!-- Organized 3-Card Summary -->
-                <div class="space-y-2.5 mb-7">
-                    <!-- Card 1: WhatsApp -->
-                    <div class="group flex items-center gap-3.5 p-3.5 rounded-2xl bg-emerald-500/[0.06] border border-emerald-500/15 hover:border-emerald-400/40 hover:-translate-y-0.5 transition-all duration-200 reveal" style="--delay: 0.24s;">
-                        <div class="flex-shrink-0 w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/20 flex items-center justify-center text-lg group-hover:scale-110 transition-transform duration-200">
-                            💬
-                        </div>
-                        <div class="min-w-0">
-                            <h2 class="text-sm font-semibold text-white">Estamos no canal</h2>
-                            <p class="text-xs sm:text-sm text-zinc-400">Siga o WhatsApp para não perder nada.</p>
-                        </div>
-                    </div>
-
-                    <!-- Card 2: New Link -->
-                    <div class="group flex items-center gap-3.5 p-3.5 rounded-2xl bg-sky-500/[0.06] border border-sky-500/15 hover:border-sky-400/40 hover:-translate-y-0.5 transition-all duration-200 reveal" style="--delay: 0.32s;">
-                        <div class="flex-shrink-0 w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/20 flex items-center justify-center text-lg group-hover:scale-110 transition-transform duration-200">
-                            🔔
-                        </div>
-                        <div class="min-w-0">
-                            <h2 class="text-sm font-semibold text-white">Novo link em breve</h2>
-                            <p class="text-xs sm:text-sm text-zinc-400">Vamos avisar lá assim que voltar.</p>
-                        </div>
-                    </div>
-
-                    <!-- Card 3: DM Only Warning -->
-                    <div class="group flex items-center gap-3.5 p-3.5 rounded-2xl bg-amber-500/[0.08] border border-amber-500/25 hover:border-amber-400/50 hover:-translate-y-0.5 transition-all duration-200 reveal" style="--delay: 0.40s;">
-                        <div class="flex-shrink-0 w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/25 flex items-center justify-center text-lg group-hover:scale-110 transition-transform duration-200">
-                            🤫
-                        </div>
-                        <div class="min-w-0">
-                            <h2 class="text-sm font-semibold text-amber-200">Mande só no privado (DM)</h2>
-                            <p class="text-xs sm:text-sm text-zinc-300">Nada de postar público! 😅</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Action Buttons -->
-                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 reveal" style="--delay: 0.48s;">
-                    <!-- Primary WhatsApp Channel Button -->
-                    <a href="https://whatsapp.com/channel/0029VbD4u4lAzNc4cNfa8F2G"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       class="btn-shimmer flex-1 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-400 hover:to-green-400 text-zinc-950 font-bold text-sm sm:text-base shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40 transform hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200">
-                        <!-- WhatsApp Inline SVG Icon -->
-                        <svg class="w-5 h-5 fill-current flex-shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 3.825 0 6.938 3.112 6.938 6.937 0 3.825-3.113 6.938-6.938 6.938z"/>
-                        </svg>
-                        Entrar no WhatsApp
-                    </a>
-
-                    <!-- Secondary Copy Link Button -->
-                    <button id="copyBtn"
-                            type="button"
-                            onclick="copyChannelLink(event)"
-                            class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 hover:border-zinc-600 text-zinc-200 font-semibold text-sm transition-all duration-200 active:scale-95">
-                        <svg id="copyIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
-                        </svg>
-                        <span id="copyText">Copiar link</span>
+                    <!-- Botão Avançar -->
+                    <button
+                        type="button"
+                        id="btn-advance"
+                        disabled
+                        class="w-full rounded-xl bg-zinc-900 border border-zinc-800 px-5 py-3.5 text-sm font-semibold text-zinc-500 transition-all cursor-not-allowed disabled:opacity-70"
+                    >
+                        Concordar e Continuar
                     </button>
                 </div>
 
-                <!-- Cute Appreciation Footer -->
-                <footer class="mt-6 pt-5 border-t border-zinc-800/70 text-center space-y-1 reveal" style="--delay: 0.56s;">
-                    <p class="text-xs sm:text-sm text-zinc-300 font-medium">
-                        Obrigado pelo carinho e compreensão! ❤️
-                    </p>
-                    <p class="text-[11px] text-zinc-500">
-                        © 2026 Biblioteca De Filmes
-                    </p>
-                </footer>
+                <!-- ETAPA 2: Validação por Senha e Redirecionamento -->
+                <div id="step-password" class="hidden space-y-5 animate-fade-in">
+                    <div class="text-center space-y-1.5">
+                        <h2 class="text-base sm:text-lg font-semibold text-white tracking-tight">Senha de Acesso</h2>
+                        <p class="text-xs sm:text-sm text-zinc-400">
+                            Digite a chave de acesso para liberar o acesso ao conteúdo.
+                        </p>
+                    </div>
+
+                    <form id="password-form" class="space-y-4" novalidate autocomplete="off">
+                        <div class="space-y-2">
+                            <label for="password-input" class="block text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-400">
+                                Chave de Liberação
+                            </label>
+                            <div class="relative">
+                                <input
+                                    id="password-input"
+                                    type="password"
+                                    inputmode="text"
+                                    autocapitalize="characters"
+                                    spellcheck="false"
+                                    placeholder="Digite a senha"
+                                    class="w-full rounded-xl border border-zinc-800 bg-black px-4 py-3.5 pr-12 text-sm text-white placeholder-zinc-600 focus:border-zinc-500 focus:outline-none focus:ring-1 focus:ring-zinc-500 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                                >
+                                <button
+                                    type="button"
+                                    id="btn-toggle-password"
+                                    aria-label="Mostrar ou ocultar senha"
+                                    class="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-zinc-500 transition-colors hover:text-zinc-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                    <svg id="icon-eye-open" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    </svg>
+                                    <svg id="icon-eye-closed" class="hidden w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <p id="password-error" class="hidden text-xs font-medium text-red-400 pt-1">
+                                Senha incorreta. Verifique e tente novamente.
+                            </p>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <button
+                                type="button"
+                                id="btn-back-warning"
+                                class="w-full sm:w-auto rounded-xl border border-zinc-800 bg-zinc-900/70 px-4 py-3.5 text-sm font-medium text-zinc-300 transition-colors hover:bg-zinc-900 hover:text-white active:scale-[0.99] cursor-pointer"
+                            >
+                                Voltar
+                            </button>
+                            <button
+                                type="submit"
+                                id="btn-unlock"
+                                class="flex-1 rounded-xl bg-white px-5 py-3.5 text-sm font-semibold text-black transition-all hover:bg-zinc-200 active:scale-[0.99] cursor-pointer"
+                            >
+                                Acessar Conteúdo
+                            </button>
+                        </div>
+
+                        <!-- Aviso inline exibido após validar a senha -->
+                        <div id="redirect-status" class="hidden rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-center space-y-2.5 animate-fade-in" role="status" aria-live="polite">
+                            <p class="text-xs sm:text-sm font-medium text-emerald-300">
+                                Senha correta! Redirecionando em <span id="redirect-countdown" class="font-bold text-white tabular-nums">5</span>s...
+                            </p>
+                            <div class="mx-auto w-full h-1 rounded-full bg-zinc-800/90 overflow-hidden">
+                                <div id="redirect-progress-bar" class="h-full w-0 bg-emerald-400 transition-[width] ease-linear"></div>
+                            </div>
+                            <a
+                                id="redirect-now-link"
+                                href="#"
+                                class="inline-flex items-center justify-center gap-1.5 text-[11px] font-medium text-zinc-300 underline underline-offset-4 hover:text-white transition-colors"
+                            >
+                                <span>Ir agora</span>
+                                <svg class="w-3 h-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </form>
+
+                    <!-- Bloco para quem não possui a senha -->
+                    <div class="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 text-center space-y-3">
+                        <div class="space-y-1">
+                            <p class="text-xs sm:text-sm font-medium text-zinc-200">Não tem a senha?</p>
+                            <p class="text-xs text-zinc-400 leading-relaxed">
+                                Entre no nosso canal para ter acesso à senha atualizada.
+                            </p>
+                        </div>
+                        <a
+                            href="https://whatsapp.com/channel/0029VbD4u4lAzNc4cNfa8F2G"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-2.5 text-xs sm:text-sm font-semibold text-zinc-100 transition-colors hover:border-zinc-500 hover:bg-zinc-800 active:scale-[0.99]"
+                        >
+                            <span>Entrar no Canal "Biblioteca De Filmes"</span>
+                            <svg class="w-3.5 h-3.5 text-zinc-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/>
+                            </svg>
+                        </a>
+                    </div>
+
+                    <!-- Bloco de Download do Aplicativo (Android / Aviso iOS) -->
+                    <div class="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 text-center space-y-3">
+                        <div class="space-y-1">
+                            <p class="text-xs sm:text-sm font-medium text-zinc-200">Prefere usar o aplicativo?</p>
+                            <p class="text-xs text-zinc-400 leading-relaxed">
+                                Baixe a versão oficial em APK para dispositivos Android.
+                            </p>
+                        </div>
+                        <a
+                            href="https://www.mediafire.com/file/2l8sxrznhbd5ppq/bibliotecadefilmes-v1.0.0-1+(2).apk/file"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs sm:text-sm font-semibold text-emerald-300 transition-colors hover:border-emerald-400/70 hover:bg-emerald-500/20 hover:text-emerald-200 active:scale-[0.99]"
+                        >
+                            <!-- Ícone Android -->
+                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M17.523 15.3414a.66.66 0 110-1.32.66.66 0 010 1.32zm-11.046 0a.66.66 0 110-1.32.66.66 0 010 1.32zm11.405-6.02l1.997-3.4592a.416.416 0 00-.1521-.5676.416.416 0 00-.5676.1521l-2.0223 3.503C15.5902 8.2439 13.8533 7.8508 12 7.8508s-3.5902.3931-5.1367 1.0989L4.841 5.4467a.4161.4161 0 00-.5677-.1521.4157.4157 0 00-.1521.5676l1.997 3.4592C2.6889 11.1867.3432 14.6589 0 18.761h24c-.3432-4.1021-2.6889-7.5743-6.118-9.4396z"/>
+                            </svg>
+                            <span>Baixar aplicativo para Android</span>
+                            <!-- Ícone de Download -->
+                            <svg class="w-3.5 h-3.5 shrink-0 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+                            </svg>
+                        </a>
+                        <p class="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs text-zinc-400 leading-relaxed pt-0.5">
+                            <svg class="w-3.5 h-3.5 shrink-0 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/>
+                            </svg>
+                            <span>Para iOS, infelizmente apenas pelo site.</span>
+                        </p>
+                    </div>
+                </div>
 
             </div>
 
-            <!-- Cute Scrolling Film-Strip Bottom Accent -->
-            <div class="h-2.5 w-full bg-zinc-900/90 border-t border-zinc-800/70 flex items-center px-1">
-                <div class="h-1 w-full film-strip rounded-full" style="animation-direction: reverse;"></div>
-            </div>
-        </main>
-    </div>
+            <!-- Rodapé Discreto -->
+            <footer class="border-t border-zinc-800/80 bg-black/40 px-6 py-3.5 text-center">
+                <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-500">
+                    Distribuição restrita via DM
+                </p>
+            </footer>
 
-    <!-- Custom Toast Notification (No alert() used) -->
-    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-5 py-3 rounded-2xl bg-emerald-500 text-zinc-950 font-semibold text-sm shadow-xl shadow-emerald-950/60 opacity-0 pointer-events-none translate-y-4 transition-all duration-300 max-w-[92vw] text-center">
-        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
-        </svg>
-        <span id="toastText">Link copiado! Mande só na DM 😉</span>
-    </div>
+        </div>
+    </main>
 
-    <!-- Interactive JavaScript -->
     <script>
-        /**
-         * Plays a smooth staggered entrance animation using the Web Animations API.
-         * Elements stay opacity: 1 by default in CSS, so nothing ever disappears if animations fail.
-         */
-        function runEntranceAnimations() {
-            try {
-                const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                if (prefersReduced) return;
+        (function () {
+            'use strict';
 
-                const items = document.querySelectorAll('.reveal');
-                items.forEach((el, index) => {
-                    if (typeof el.animate !== 'function') return;
+            /**
+             * Configurações centrais do portão de verificação.
+             * keySignature: Base64 invertido da chave de acesso.
+             */
+            const SECURITY_CONFIG = {
+                keySignature: '=MVSUFkUHVkVJJFR',
+                redirectUrl: 'https://navi.ly/filmes',
+                redirectDelaySec: 5,
+                storageKey: 'bdf_security_gate_unlocked_v1',
+                cookieName: 'bdf_security_gate_unlocked_v1',
+                cookieMaxAgeSec: 31536000, // 1 ano
+            };
 
-                    const anim = el.animate(
-                        [
-                            { opacity: 0.2, transform: 'translateY(14px) scale(0.985)' },
-                            { opacity: 1, transform: 'translateY(0) scale(1)' }
-                        ],
-                        {
-                            duration: 500,
-                            delay: Math.min(index * 60, 420),
-                            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-                            fill: 'none'
+            const redirectState = {
+                active: false,
+                timer: null,
+            };
+
+            /**
+             * Referências de elementos da interface do portão.
+             */
+            const el = {
+                mainContainer: document.getElementById('main-container'),
+                stepIndicator: document.getElementById('step-indicator'),
+                stepWarning: document.getElementById('step-warning'),
+                stepPassword: document.getElementById('step-password'),
+
+                ackCheckbox: document.getElementById('ack-checkbox'),
+                ackBox: document.getElementById('ack-box'),
+                checkIcon: document.getElementById('check-icon'),
+                btnAdvance: document.getElementById('btn-advance'),
+
+                passwordForm: document.getElementById('password-form'),
+                passwordInput: document.getElementById('password-input'),
+                btnTogglePassword: document.getElementById('btn-toggle-password'),
+                iconEyeOpen: document.getElementById('icon-eye-open'),
+                iconEyeClosed: document.getElementById('icon-eye-closed'),
+                passwordError: document.getElementById('password-error'),
+                btnBackWarning: document.getElementById('btn-back-warning'),
+                btnUnlock: document.getElementById('btn-unlock'),
+
+                redirectStatus: document.getElementById('redirect-status'),
+                redirectCountdown: document.getElementById('redirect-countdown'),
+                redirectProgressBar: document.getElementById('redirect-progress-bar'),
+                redirectNowLink: document.getElementById('redirect-now-link'),
+            };
+
+            /**
+             * Normaliza texto da senha removendo espaços e caracteres invisíveis.
+             */
+            function normalizePassword(raw) {
+                try {
+                    return String(raw || '')
+                        .normalize('NFKC')
+                        .replace(/[\u200B-\u200F\u202A-\u202E\uFEFF\s]/g, '')
+                        .toUpperCase();
+                } catch (_err) {
+                    return String(raw || '').replace(/\s+/g, '').toUpperCase();
+                }
+            }
+
+            /**
+             * Codifica a chave no formato ofuscado (Base64 invertido).
+             */
+            function encodeSignature(normalized) {
+                return btoa(normalized).split('').reverse().join('');
+            }
+
+            /**
+             * Lê o cookie de desbloqueio caso localStorage não esteja disponível.
+             */
+            function readUnlockCookie() {
+                try {
+                    const prefix = SECURITY_CONFIG.cookieName + '=';
+                    const parts = document.cookie ? document.cookie.split(';') : [];
+                    for (let i = 0; i < parts.length; i++) {
+                        const part = parts[i].trim();
+                        if (part.indexOf(prefix) === 0) {
+                            return decodeURIComponent(part.slice(prefix.length));
                         }
+                    }
+                } catch (_err) {
+                    return '';
+                }
+                return '';
+            }
+
+            /**
+             * Verifica se o navegador já possui o desbloqueio salvo para a assinatura atual.
+             */
+            function isUnlockSaved() {
+                try {
+                    const raw = window.localStorage.getItem(SECURITY_CONFIG.storageKey);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && parsed.v === 1 && parsed.sig === SECURITY_CONFIG.keySignature) {
+                            return true;
+                        }
+                    }
+                } catch (_err) {
+                    /* Continua verificando backup em cookie */
+                }
+
+                return readUnlockCookie() === SECURITY_CONFIG.keySignature;
+            }
+
+            /**
+             * Salva o desbloqueio no navegador (localStorage + backup em cookie por 1 ano).
+             */
+            function saveUnlockState() {
+                try {
+                    window.localStorage.setItem(
+                        SECURITY_CONFIG.storageKey,
+                        JSON.stringify({
+                            v: 1,
+                            sig: SECURITY_CONFIG.keySignature,
+                            unlockedAt: Date.now(),
+                        })
                     );
+                } catch (_err) {
+                    /* Fallback garantido pelo cookie logo abaixo */
+                }
 
-                    // Safety fallback to ensure elements end fully visible
-                    setTimeout(() => {
-                        try {
-                            anim.cancel();
-                        } catch (_) {}
-                        el.style.opacity = '1';
-                        el.style.transform = 'none';
-                    }, 1200);
-                });
-            } catch (err) {
-                console.error('Erro na animação de entrada:', err);
+                try {
+                    document.cookie =
+                        SECURITY_CONFIG.cookieName +
+                        '=' +
+                        encodeURIComponent(SECURITY_CONFIG.keySignature) +
+                        '; max-age=' +
+                        SECURITY_CONFIG.cookieMaxAgeSec +
+                        '; path=/; SameSite=Lax';
+                } catch (_err) {
+                    /* Ignora se cookies estiverem bloqueados no ambiente */
+                }
             }
-        }
 
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', runEntranceAnimations);
-        } else {
-            runEntranceAnimations();
-        }
+            /**
+             * Remove o estado salvo de desbloqueio (útil se o administrador quiser trancar novamente).
+             */
+            function clearUnlockState() {
+                try {
+                    window.localStorage.removeItem(SECURITY_CONFIG.storageKey);
+                } catch (_err) {}
 
-        /**
-         * Copies the WhatsApp channel link using document.execCommand
-         * for maximum compatibility across browsers and iframes.
-         */
-        function copyChannelLink(event) {
-            const channelUrl = 'https://whatsapp.com/channel/0029VbD4u4lAzNc4cNfa8F2G';
-            const tempInput = document.createElement('textarea');
-            tempInput.value = channelUrl;
-            tempInput.style.position = 'fixed';
-            tempInput.style.top = '0';
-            tempInput.style.left = '0';
-            tempInput.style.opacity = '0';
-            tempInput.style.pointerEvents = 'none';
-            document.body.appendChild(tempInput);
+                try {
+                    document.cookie = SECURITY_CONFIG.cookieName + '=; max-age=0; path=/; SameSite=Lax';
+                } catch (_err) {}
+            }
 
-            tempInput.focus();
-            tempInput.select();
-            tempInput.setSelectionRange(0, 99999);
+            /**
+             * Atualiza o visual do checkbox "Eu entendi" e do botão "Concordar e Continuar".
+             */
+            function syncCheckboxUI() {
+                const checked = el.ackCheckbox.checked;
 
-            try {
-                const successful = document.execCommand('copy');
-                if (successful) {
-                    showToast('Link copiado! Mande só na DM 😉');
-                    updateCopyButtonState();
-                    spawnSparkles(event && event.currentTarget);
+                if (checked) {
+                    el.ackBox.classList.remove('border-zinc-600', 'bg-black');
+                    el.ackBox.classList.add('border-white', 'bg-white');
+                    el.checkIcon.classList.remove('opacity-0', 'scale-75');
+                    el.checkIcon.classList.add('opacity-100', 'scale-100');
+
+                    el.btnAdvance.disabled = false;
+                    el.btnAdvance.className = 'w-full rounded-xl bg-white border border-white px-5 py-3.5 text-sm font-semibold text-black transition-all hover:bg-zinc-200 active:scale-[0.99] cursor-pointer';
                 } else {
-                    showToast('Segure no botão do WhatsApp para copiar o link 😉');
+                    el.ackBox.classList.add('border-zinc-600', 'bg-black');
+                    el.ackBox.classList.remove('border-white', 'bg-white');
+                    el.checkIcon.classList.add('opacity-0', 'scale-75');
+                    el.checkIcon.classList.remove('opacity-100', 'scale-100');
+
+                    el.btnAdvance.disabled = true;
+                    el.btnAdvance.className = 'w-full rounded-xl bg-zinc-900 border border-zinc-800 px-5 py-3.5 text-sm font-semibold text-zinc-500 transition-all cursor-not-allowed disabled:opacity-70';
                 }
-            } catch (err) {
-                console.error('Erro ao copiar o link:', err);
-                showToast('Segure no botão do WhatsApp para copiar o link 😉');
-            } finally {
-                document.body.removeChild(tempInput);
             }
-        }
 
-        /**
-         * Displays tiny floating sparkles around the copy button for a playful effect.
-         */
-        function spawnSparkles(targetEl) {
-            try {
-                if (!targetEl) return;
-                const rect = targetEl.getBoundingClientRect();
-                const originX = rect.left + rect.width / 2;
-                const originY = rect.top + rect.height / 2;
-                const icons = ['✨', '💚', '🍿', '⭐'];
+            /**
+             * Inicia a contagem regressiva de 5 segundos na própria etapa 2 e redireciona.
+             */
+            function startRedirectCountdown() {
+                if (redirectState.active) return;
+                redirectState.active = true;
 
-                for (let i = 0; i < 8; i++) {
-                    const el = document.createElement('span');
-                    el.className = 'sparkle';
-                    el.textContent = icons[i % icons.length];
-                    el.style.left = `${originX}px`;
-                    el.style.top = `${originY}px`;
+                const targetUrl = SECURITY_CONFIG.redirectUrl;
+                const totalSeconds = SECURITY_CONFIG.redirectDelaySec;
+                const deadline = Date.now() + totalSeconds * 1000;
 
-                    const angle = (Math.PI * 2 * i) / 8 + (Math.random() * 0.4 - 0.2);
-                    const distance = 42 + Math.random() * 28;
-                    el.style.setProperty('--tx', `${Math.cos(angle) * distance}px`);
-                    el.style.setProperty('--ty', `${Math.sin(angle) * distance}px`);
+                el.stepIndicator.textContent = 'Liberado';
+                el.passwordInput.disabled = true;
+                el.btnTogglePassword.disabled = true;
+                el.btnBackWarning.disabled = true;
+                el.btnUnlock.disabled = true;
+                el.btnBackWarning.classList.add('opacity-50', 'cursor-not-allowed');
+                el.btnUnlock.classList.remove('hover:bg-zinc-200', 'active:scale-[0.99]', 'cursor-pointer');
+                el.btnUnlock.classList.add('opacity-80', 'cursor-wait');
 
-                    document.body.appendChild(el);
-                    setTimeout(() => el.remove(), 820);
+                if (el.redirectNowLink) {
+                    el.redirectNowLink.setAttribute('href', targetUrl);
                 }
-            } catch (err) {
-                console.error('Erro ao criar partículas:', err);
+                el.redirectStatus.classList.remove('hidden');
+
+                const updateUi = function (remainingSec) {
+                    if (el.redirectCountdown) {
+                        el.redirectCountdown.textContent = String(remainingSec);
+                    }
+                    el.btnUnlock.textContent = remainingSec > 0
+                        ? 'Redirecionando (' + remainingSec + 's)...'
+                        : 'Redirecionando...';
+                };
+
+                updateUi(totalSeconds);
+
+                if (el.redirectProgressBar) {
+                    el.redirectProgressBar.style.transitionDuration = totalSeconds + 's';
+                    requestAnimationFrame(function () {
+                        requestAnimationFrame(function () {
+                            el.redirectProgressBar.style.width = '100%';
+                        });
+                    });
+                }
+
+                clearInterval(redirectState.timer);
+                redirectState.timer = setInterval(function () {
+                    const remainingMs = deadline - Date.now();
+                    const remainingSec = Math.max(0, Math.ceil(remainingMs / 1000));
+                    updateUi(remainingSec);
+
+                    if (remainingMs <= 0) {
+                        clearInterval(redirectState.timer);
+                        redirectState.timer = null;
+                        window.location.replace(targetUrl);
+                    }
+                }, 200);
             }
-        }
 
-        /**
-         * Displays the floating toast notification for 3 seconds.
-         */
-        let toastTimer = null;
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            const toastText = document.getElementById('toastText');
-            if (!toast) return;
-            if (toastText && message) toastText.textContent = message;
+            /**
+             * Valida a senha, salva o desbloqueio no navegador e inicia o redirecionamento.
+             */
+            function handlePasswordSubmit(event) {
+                event.preventDefault();
+                if (redirectState.active) return;
 
-            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
-            toast.classList.add('opacity-100', 'translate-y-0');
+                el.passwordError.classList.add('hidden');
 
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
-                toast.classList.remove('opacity-100', 'translate-y-0');
-            }, 3000);
-        }
+                const normalized = normalizePassword(el.passwordInput.value);
+                if (!normalized) {
+                    el.passwordError.textContent = 'Digite a senha para continuar.';
+                    el.passwordError.classList.remove('hidden');
+                    el.passwordInput.focus();
+                    return;
+                }
 
-        /**
-         * Temporarily updates the copy button icon and text to confirm action.
-         */
-        let btnTimer = null;
-        function updateCopyButtonState() {
-            const copyText = document.getElementById('copyText');
-            const copyIcon = document.getElementById('copyIcon');
-            if (!copyText || !copyIcon) return;
+                let matches = false;
+                try {
+                    matches = encodeSignature(normalized) === SECURITY_CONFIG.keySignature;
+                } catch (_err) {
+                    matches = false;
+                }
 
-            copyText.textContent = 'Copiado!';
-            copyIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>';
+                if (!matches) {
+                    el.passwordError.textContent = 'Senha incorreta. Verifique e tente novamente.';
+                    el.passwordError.classList.remove('hidden');
+                    el.passwordInput.select();
+                    return;
+                }
 
-            clearTimeout(btnTimer);
-            btnTimer = setTimeout(() => {
-                copyText.textContent = 'Copiar link';
-                copyIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>';
-            }, 2500);
-        }
+                saveUnlockState();
+                startRedirectCountdown();
+            }
+
+            /* Helper opcional no console para testar o rebloqueio manualmente */
+            window.BdfSecurityGate = {
+                isUnlocked: isUnlockSaved,
+                lock: function () {
+                    clearInterval(redirectState.timer);
+                    redirectState.timer = null;
+                    clearUnlockState();
+                    window.location.reload();
+                },
+            };
+
+            /**
+             * Inicializa o portão: redireciona direto se o navegador já estiver desbloqueado,
+             * ou exibe as etapas 1 e 2.
+             */
+            function bootstrap() {
+                if (isUnlockSaved()) {
+                    window.location.replace(SECURITY_CONFIG.redirectUrl);
+                    return;
+                }
+
+                if (el.mainContainer) {
+                    el.mainContainer.classList.remove('hidden');
+                }
+
+                syncCheckboxUI();
+
+                el.ackCheckbox.addEventListener('change', syncCheckboxUI);
+
+                el.btnAdvance.addEventListener('click', function () {
+                    if (!el.ackCheckbox.checked) return;
+                    el.stepWarning.classList.add('hidden');
+                    el.stepPassword.classList.remove('hidden');
+                    el.stepIndicator.textContent = 'Etapa 2 / 2';
+                    setTimeout(function () {
+                        el.passwordInput.focus();
+                    }, 80);
+                });
+
+                el.btnBackWarning.addEventListener('click', function () {
+                    if (redirectState.active) return;
+                    el.passwordError.classList.add('hidden');
+                    el.stepPassword.classList.add('hidden');
+                    el.stepWarning.classList.remove('hidden');
+                    el.stepIndicator.textContent = 'Etapa 1 / 2';
+                });
+
+                el.btnTogglePassword.addEventListener('click', function () {
+                    if (redirectState.active) return;
+                    const showing = el.passwordInput.type === 'text';
+                    el.passwordInput.type = showing ? 'password' : 'text';
+                    el.iconEyeOpen.classList.toggle('hidden', !showing);
+                    el.iconEyeClosed.classList.toggle('hidden', showing);
+                    el.passwordInput.focus();
+                });
+
+                if (el.redirectNowLink) {
+                    el.redirectNowLink.addEventListener('click', function () {
+                        clearInterval(redirectState.timer);
+                        redirectState.timer = null;
+                    });
+                }
+
+                el.passwordForm.addEventListener('submit', handlePasswordSubmit);
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', bootstrap);
+            } else {
+                bootstrap();
+            }
+        })();
     </script>
 </body>
 </html>
